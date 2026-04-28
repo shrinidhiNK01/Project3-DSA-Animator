@@ -31,5 +31,5 @@ variable "ssh_cidr" {
 variable "github_repo_url" {
   type        = string
   description = "GitHub repository URL to clone on the EC2 instance"
-  default     = "https://github.com/shrinidhiNK01/VibeCodingProject.git"
+  default     = "https://github.com/shrinidhiNK01/Project3-DSA-Animator.git"
 }
