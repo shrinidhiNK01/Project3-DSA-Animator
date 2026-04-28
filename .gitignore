@@ -1,0 +1,14 @@
+node_modules
+dist
+.env
+coverage
+*.log
+services/**/node_modules
+packages/**/node_modules
+services/api-gateway/prisma/dev.db
+__pycache__
+.pytest_cache
+.terraform
+*.tfstate
+*.tfstate.backup
+.venv

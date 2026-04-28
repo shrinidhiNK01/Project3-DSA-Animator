@@ -1,0 +1,61 @@
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: codeverse-redis
+    restart: unless-stopped
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+
+
+  runtime-engine:
+    build:
+      context: ./services/runtime-engine
+      dockerfile: Dockerfile
+    container_name: codeverse-runtime-engine
+    restart: unless-stopped
+    ports:
+      - "9000:9000"
+    environment:
+      - REDIS_URL=redis://redis:6379
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+
+  platform-api:
+    build:
+      context: ./services/platform-api
+      dockerfile: Dockerfile
+    container_name: codeverse-platform-api
+    restart: unless-stopped
+    env_file:
+      - ./services/platform-api/.env.example
+    ports:
+      - "8080:8080"
+    volumes:
+      - ~/.aws:/root/.aws:ro
+    depends_on:
+      - redis
+      - runtime-engine
+
+  realtime-gateway:
+    build:
+      context: ./services/realtime-gateway
+      dockerfile: Dockerfile
+    container_name: codeverse-realtime-gateway
+    restart: unless-stopped
+    environment:
+      - REDIS_URL=redis://redis:6379
+    ports:
+      - "8081:8081"
+    depends_on:
+      - redis
+
+volumes:
+  redis_data:

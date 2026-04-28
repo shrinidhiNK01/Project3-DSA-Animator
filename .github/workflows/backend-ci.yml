@@ -1,0 +1,42 @@
+name: backend-ci
+
+on:
+  push:
+    paths:
+      - "services/**"
+      - "packages/**"
+      - "package.json"
+      - "docker-compose.yml"
+      - ".github/workflows/backend-ci.yml"
+  pull_request:
+    paths:
+      - "services/**"
+      - "packages/**"
+      - "package.json"
+      - "docker-compose.yml"
+      - ".github/workflows/backend-ci.yml"
+
+jobs:
+  fastapi-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install FastAPI deps
+        run: pip install -r services/platform-api/requirements.txt
+      - name: Syntax checks
+        run: python -m compileall services/platform-api/app services/runtime-engine/app
+      - name: Container smoke check
+        run: docker compose config
+
+  terraform-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - name: Terraform Init (no backend)
+        run: terraform -chdir=infra/terraform init -backend=false
+      - name: Terraform Validate
+        run: terraform -chdir=infra/terraform validate
